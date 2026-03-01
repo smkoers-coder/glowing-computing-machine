@@ -1,17 +1,28 @@
+import os
 import requests
-import json
 
 # Function to interact with Claude via the Anthropic API
 def chat_with_claude(prompt):
     try:
-        # Replace with your actual API key
-        api_key = 'YOUR_API_KEY'
-        headers = {'Authorization': f'Bearer {api_key}', 'Content-Type': 'application/json'}
-        data = {'prompt': prompt, 'model': 'claude-instant-1', 'max_tokens': 100}
+        api_key = os.environ.get('ANTHROPIC_API_KEY')
+        if not api_key:
+            print('Error: ANTHROPIC_API_KEY environment variable not set.')
+            return None
 
-        response = requests.post('https://api.anthropic.com/v1/chat/completions', headers=headers, json=data)
+        headers = {
+            'x-api-key': api_key,
+            'anthropic-version': '2023-06-01',
+            'content-type': 'application/json',
+        }
+        data = {
+            'model': 'claude-haiku-4-5-20251001',
+            'max_tokens': 1024,
+            'messages': [{'role': 'user', 'content': prompt}],
+        }
+
+        response = requests.post('https://api.anthropic.com/v1/messages', headers=headers, json=data)
         response.raise_for_status()
-        return response.json()['completion']
+        return response.json()['content'][0]['text']
     except requests.exceptions.RequestException as e:
         print(f'Error communicating with the API: {e}')
         return None
